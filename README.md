@@ -37,8 +37,8 @@ Each class line has: subject code and name, then the time range, then two option
 - Every block shows everything you entered: subject code, name, time range, room and type. Nothing is hidden for short classes — they switch to a compact layout (smaller text, tighter padding, time and room sharing one line) and the column widens until it all fits. Classes shorter than half an hour grow to one grid slot.
 - Long subject names wrap and shrink to fit — text is never cut off. Hover any block (or press Enter on it) to see all details in one line.
 - Two classes at the same time sit side by side, marked with a dashed border.
-- A blue line labeled **NOW 3:47 PM** marks the current time on today's column. It moves by itself every 30 seconds and only appears while the current time is inside the timetable's hours.
-- The **DARK** button switches between light and dark mode. Your choice is remembered.
+- A blue line marks the current time on today's column. It only appears while the current time is inside the timetable's hours. The time itself is always visible in the header — **NOW 3:47 PM**, next to the **DARK** button — and updates every 30 seconds.
+- The **DARK** button switches between light and a true-black, AMOLED-style dark mode that keeps the blue accent shades. Your choice is remembered.
 - Turn on **AUTO-GENERATE** to update the timetable as you type. It updates quietly without scrolling the page.
 
 ## Saving the timetable
@@ -64,4 +64,4 @@ No build step. Needs internet on first load for fonts and the export libraries; 
 
 ## Credits
 
-Made with [html2canvas](https://html2canvas.hertzen.com/) and [jsPDF](https://github.com/parallax/jsPDF). Fonts: Open Sans and IBM Plex Mono. License: [AGPL-3.0](https://github.com/ajgiou/SCHEDGEN?tab=AGPL-3.0-1-ov-file).
+Made with [html2canvas](https://html2canvas.hertzen.com/) and [jsPDF](https://github.com/parallax/jsPDF). Fonts: Open Sans and IBM Plex Mono. License: [AGPL-3.0](https://github.com/ajgiou/SCHEDGEN?tab=AGPL-3.0-1-ov-file). The credits in the page footer link to the same places.
