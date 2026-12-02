@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="SCHEDGEN — Convert plain text schedules into visual weekly timetables. Export as PNG, PDF, or HTML.">
-  <title>SCHEDGEN v3.1</title>
+  <title>SCHEDGEN v3.2</title>
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css">
 
@@ -21,7 +21,7 @@
   <header class="app-header" role="banner">
     <div class="app-header__brand">
       <h1 class="app-header__logo">SCHEDGEN</h1>
-      <span class="app-header__version" aria-label="version 3.1">v3.1</span>
+      <span class="app-header__version" aria-label="version 3.2">v3.2</span>
     </div>
 
     <div class="app-header__divider" aria-hidden="true"></div>
@@ -29,6 +29,10 @@
     <span class="app-header__tagline" aria-hidden="true">VISUAL TIMETABLE GENERATOR</span>
 
     <div class="app-header__actions">
+      <span class="app-header__clock" id="nowClock" title="Current time">
+        <span class="app-header__clock-label" aria-hidden="true">NOW</span>
+        <span class="app-header__clock-time" id="nowClockTime">--:--</span>
+      </span>
       <button
         class="btn btn--ghost app-header__theme"
         id="btnThemeToggle"
@@ -291,11 +295,13 @@ Tuesday
   </div>
 
   <footer class="footer" role="contentinfo">
-    <span class="footer__text">ajgiou</span>
+    <a class="footer__link" href="https://github.com/ajgiou" target="_blank" rel="noopener noreferrer">ajgiou</a>
     <span class="footer__sep" aria-hidden="true">·</span>
-    <span class="footer__text">SCHEDGEN v3.1</span>
+    <a class="footer__link" href="https://github.com/ajgiou/SCHEDGEN" target="_blank" rel="noopener noreferrer">SCHEDGEN v3.2</a>
     <span class="footer__sep" aria-hidden="true">·</span>
-    <span class="footer__text">html2canvas · jsPDF</span>
+    <a class="footer__link" href="https://html2canvas.hertzen.com/" target="_blank" rel="noopener noreferrer">html2canvas</a>
+    <span class="footer__sep" aria-hidden="true">·</span>
+    <a class="footer__link" href="https://github.com/parallax/jsPDF" target="_blank" rel="noopener noreferrer">jsPDF</a>
   </footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"

@@ -1,5 +1,5 @@
 /* ============================================================
-   SCHEDGEN v3.1 — Metro Monochrome
+   SCHEDGEN v3.2 — Metro Monochrome
    Single hue (212 blue). Flat. Geometric. Purposeful space.
    ============================================================ */
 
@@ -19,7 +19,6 @@
   --accent:        hsl(212, 62%, 26%);
   --accent-hover:  hsl(212, 66%, 19%);
   --accent-contrast: hsl(0, 0%, 100%);
-  --accent-soft:   hsl(212, 50%, 26%, 0.08);
   --now:           hsl(212, 68%, 42%);
   --ok:            hsl(212, 55%, 32%);
   --warn:          hsl(212, 30%, 40%);
@@ -35,7 +34,6 @@
   --fs-sm:  0.875rem;
   --fs-base: 1rem;
   --fs-lg:  1.1875rem;
-  --fs-xl:  1.4375rem;
 
   --ls-tight:  0.02em;
   --ls-wide:   0.08em;
@@ -49,26 +47,25 @@
   --sp-4: 16px;
   --sp-5: 24px;
   --sp-6: 32px;
-  --sp-8: 48px;
 
   /* grid */
   --tt-time-col-w: 64px;
   --tt-day-min-w:  140px;
-  --tt-slot-h:     44px;
   --radius:        2px;
 
   --t-fast: 100ms ease;
   --t-base: 180ms ease;
 }
 
+/* AMOLED: near-true black, blue shades of hue 212 kept for accents */
 body[data-theme='dark'] {
-  --bg:            hsl(212, 24%, 6%);
-  --raised:        hsl(212, 20%, 10%);
-  --surface:       hsl(212, 18%, 14%);
-  --hover:         hsl(212, 16%, 19%);
-  --border:        hsl(212, 14%, 22%);
-  --border-mid:    hsl(212, 12%, 32%);
-  --border-strong: hsl(212, 12%, 55%);
+  --bg:            hsl(212, 30%, 2%);
+  --raised:        hsl(212, 24%, 4%);
+  --surface:       hsl(212, 22%, 7%);
+  --hover:         hsl(212, 20%, 11%);
+  --border:        hsl(212, 16%, 16%);
+  --border-mid:    hsl(212, 14%, 27%);
+  --border-strong: hsl(212, 12%, 46%);
   --text:          hsl(212, 24%, 93%);
   --muted:         hsl(212, 12%, 72%);
   --dim:           hsl(212, 10%, 60%);
@@ -76,7 +73,6 @@ body[data-theme='dark'] {
   --accent:        hsl(212, 55%, 74%);
   --accent-hover:  hsl(212, 62%, 82%);
   --accent-contrast: hsl(212, 30%, 8%);
-  --accent-soft:   hsl(212, 55%, 74%, 0.09);
   --now:           hsl(212, 70%, 68%);
   --ok:            hsl(212, 55%, 72%);
   --warn:          hsl(212, 28%, 66%);
@@ -211,10 +207,29 @@ button, .textarea {
   gap: var(--sp-2);
 }
 
-.app-header__theme { min-height: 34px; }
+.app-header__clock {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: 34px;
+  padding: var(--sp-1) var(--sp-2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-family: var(--f-mono);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: var(--ls-wide);
+  color: var(--now);
+  white-space: nowrap;
+}
 
-.app-header__toggle-btn,
-.btn--ghost {
+.app-header__clock-label {
+  font-weight: 400;
+  color: var(--dim);
+}
+
+.app-header__toggle-btn {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-1);
@@ -239,6 +254,17 @@ button, .textarea {
 
 @media (min-width: 1080px) {
   .app-header__toggle-btn { display: none; }
+}
+
+@media (max-width: 480px) {
+  .app-header { gap: var(--sp-1); padding: 0 var(--sp-2); }
+  .app-header__divider,
+  .app-header__version { display: none; }
+  .app-header__logo { font-size: var(--fs-sm); letter-spacing: var(--ls-wider); }
+  .app-header__actions { gap: var(--sp-1); }
+  .app-header__clock { padding: var(--sp-1); }
+  .app-header__clock-label { display: none; }
+  .app-header__toggle-btn { padding: var(--sp-1) var(--sp-2); }
 }
 
 /* ---------- layout ---------- */
@@ -273,6 +299,7 @@ button, .textarea {
 @media (max-width: 1079px) {
   .input-panel {
     width: 100%;
+    min-width: 0;
     max-width: none;
     border-right: none;
     border-bottom: 1px solid var(--border);
@@ -447,7 +474,9 @@ button, .textarea {
   border-color: var(--accent-hover);
 }
 
-.btn--secondary {
+.btn--secondary,
+.btn--ghost,
+.btn--danger {
   background: transparent;
   color: var(--muted);
   border-color: var(--border-mid);
@@ -457,18 +486,6 @@ button, .textarea {
   color: var(--text);
   border-color: var(--border-strong);
   background: var(--hover);
-}
-
-.btn--ghost {
-  background: transparent;
-  color: var(--muted);
-  border-color: var(--border-mid);
-}
-
-.btn--danger {
-  background: transparent;
-  color: var(--muted);
-  border-color: var(--border-mid);
 }
 
 .btn--danger:hover:not(:disabled) {
@@ -499,6 +516,9 @@ button, .textarea {
 @media (max-width: 360px) {
   .actions-row { grid-template-columns: repeat(2, 1fr); }
   .actions-row #btnClearStorage { grid-column: 1 / -1; }
+  .app-header__logo { font-size: var(--fs-xs); letter-spacing: var(--ls-wide); }
+  .app-header__toggle-btn { padding: var(--sp-1) var(--sp-2); }
+  .btn { padding-left: var(--sp-2); padding-right: var(--sp-2); }
 }
 
 /* ---------- autogen / status / warnings ---------- */
@@ -834,6 +854,7 @@ button, .textarea {
   border-top: 1px solid var(--border-mid);
 }
 
+/* current-time marker — the readout lives in the header clock */
 .tt-now-line {
   position: absolute;
   left: 0;
@@ -842,25 +863,6 @@ button, .textarea {
   background: var(--now);
   z-index: 30;
   pointer-events: none;
-}
-
-/* label makes the marker self-explanatory instead of a stray blue line */
-.tt-now-line__label {
-  position: absolute;
-  right: 3px;
-  top: 50%;
-  transform: translateY(-50%);
-  background: var(--raised);
-  border: 1px solid var(--now);
-  border-radius: 1px;
-  color: var(--now);
-  font-family: var(--f-mono);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  line-height: 1.4;
-  padding: 0 4px;
-  white-space: nowrap;
 }
 
 /* ---------- class blocks ---------- */
@@ -1086,11 +1088,18 @@ button, .textarea {
   background: var(--raised);
 }
 
-.footer__text {
+.footer__link {
   font-family: var(--f-mono);
   font-size: var(--fs-2xs);
-  color: var(--faint);
+  color: var(--muted);
   letter-spacing: var(--ls-wide);
+  text-decoration: none;
+}
+
+.footer__link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .footer__sep { color: var(--border-mid); font-family: var(--f-mono); }

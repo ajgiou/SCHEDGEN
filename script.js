@@ -1,5 +1,5 @@
 // ============================================================
-// SCHEDGEN v3.1 — Metro Monochrome
+// SCHEDGEN v3.2 — Metro Monochrome
 // Parser · OverlapResolver · Fitter · Renderer · Exporter · UI
 // ============================================================
 (() => {
@@ -11,7 +11,7 @@
   const AUTOGEN_KEY   = 'schedgen_v2_autogen';
   const THEME_KEY     = 'schedgen_v2_theme';
   const DEFAULT_THEME = 'light';
-  const VERSION       = 'v3.1';
+  const VERSION       = 'v3.2';
 
   const SLOT_H = 44;          // px per 30 min
 
@@ -41,7 +41,7 @@
   // canvas header strip colors — keep in sync with style.css tokens
   const EXPORT_COLORS = {
     light: { bg: '#ffffff', strip: '#e7edf5', text: '#152430', sub: '#5c6f85', line: '#c5cedb' },
-    dark:  { bg: '#141a20', strip: '#1a222b', text: '#e6edf5', sub: '#9fb0c2', line: '#2a3541' },
+    dark:  { bg: '#040507', strip: '#080a0d', text: '#e9edf1', sub: '#afb7c0', line: '#3b444e' },
   };
 
   const EXAMPLE_INPUT = `Monday
@@ -90,7 +90,7 @@ Friday
       'btnFormatHelp', 'statusText', 'parseCount', 'timetable', 'timetableEmpty',
       'timetableWrapper', 'btnExportPNG', 'btnExportPDF', 'btnExportHTML', 'btnExportCopy',
       'btnPrint', 'chkAutoGen', 'formatModal', 'modalClose', 'inputPanel',
-      'toggleInputBtn', 'warningsBox', 'warningsList', 'btnThemeToggle',
+      'toggleInputBtn', 'warningsBox', 'warningsList', 'btnThemeToggle', 'nowClockTime',
     ]) DOM[id] = document.getElementById(id);
   }
 
@@ -496,21 +496,18 @@ Friday
   })();
 
   // ---------- NowLine ----------
-  // labeled current-time marker on today's column; refreshes itself so it
-  // never goes stale or looks like a stray line.
+  // current-time marker on today's column; refreshes itself so it never goes
+  // stale. the time readout lives in the header clock (Clock module below) so
+  // it never overlaps table content.
 
   const NowLine = (() => {
     let line  = null;
-    let label = null;
     let range = null; // { minTime, maxTime }
 
     function mount(dayCol, minTime, maxTime) {
       line = document.createElement('div');
       line.className = 'tt-now-line';
       line.setAttribute('aria-hidden', 'true');
-      label = document.createElement('span');
-      label.className = 'tt-now-line__label';
-      line.appendChild(label);
       dayCol.appendChild(line);
       range = { minTime, maxTime };
       refresh();
@@ -525,17 +522,36 @@ Friday
       line.style.display = visible ? '' : 'none';
       if (visible) {
         line.style.top = `${((mins - minTime) / 30) * SLOT_H}px`;
-        label.textContent = `NOW ${Parser.formatTime(mins)}`;
       }
     }
 
     function clear() {
       line = null;
-      label = null;
       range = null;
     }
 
     return { mount, refresh, clear };
+  })();
+
+  // ---------- Clock ----------
+  // header readout beside the theme toggle — always visible, even with no
+  // schedule generated.
+
+  const Clock = (() => {
+    let el = null;
+
+    function init() {
+      el = DOM.nowClockTime || null;
+      refresh();
+    }
+
+    function refresh() {
+      if (!el) return;
+      const now = new Date();
+      el.textContent = Parser.formatTime(now.getHours() * 60 + now.getMinutes());
+    }
+
+    return { init, refresh };
   })();
 
   // ---------- Renderer ----------
@@ -575,7 +591,9 @@ Friday
           if (overW > 1) {
             const col = b.parentElement;
             const cur = parseFloat(col.style.minWidth) || 140;
-            col.style.minWidth = `${cur + overW + 6}px`;
+            const next = `${cur + overW + 6}px`;
+            col.style.minWidth = next;
+            if (col._header) col._header.style.minWidth = next; // keep header aligned with body
             dirty = true;
           }
         });
@@ -632,6 +650,7 @@ Friday
         th.appendChild(abbr);
         th.appendChild(full);
         headerRow.appendChild(th);
+        day._headerEl = th; // verifyFit keeps this in sync when it widens the column
       }
       timetableEl.appendChild(headerRow);
 
@@ -664,6 +683,7 @@ Friday
         dayCol.className = 'tt-day-col';
         dayCol.setAttribute('role', 'row');
         dayCol.dataset.day = day.day;
+        dayCol._header = day._headerEl;
         if (day.day === nowDay) {
           todayCol = dayCol;
           dayCol.setAttribute('aria-current', 'day');
@@ -870,8 +890,9 @@ Friday
       ctx.font = `400 16px "IBM Plex Mono", monospace`;
       ctx.fillText(VERSION, 32 + titleWidth + 10, headerH / 2);
 
-      const dateStr = new Date().toLocaleDateString('en-US', {
+      const dateStr = new Date().toLocaleString('en-US', {
         weekday: 'short', year: 'numeric', month: 'short', day: 'numeric',
+        hour: 'numeric', minute: '2-digit',
       });
       ctx.fillStyle = c.text;
       ctx.font = `400 16px "IBM Plex Mono", monospace`;
@@ -947,7 +968,10 @@ Friday
         }
 
         const c = EXPORT_COLORS[state.theme];
-        const dateStr = new Date().toLocaleString();
+        const dateStr = new Date().toLocaleString('en-US', {
+          weekday: 'short', year: 'numeric', month: 'short', day: 'numeric',
+          hour: 'numeric', minute: '2-digit',
+        });
         const ttHTML = DOM.timetable.outerHTML;
 
         const html = `<!DOCTYPE html>
@@ -1348,9 +1372,10 @@ Friday
     } catch (_) {}
 
     applyTheme(loadTheme());
+    Clock.init();
 
-    // keep the NOW marker accurate while the page stays open
-    setInterval(NowLine.refresh, 30000);
+    // keep the NOW marker and header clock accurate while the page stays open
+    setInterval(() => { NowLine.refresh(); Clock.refresh(); }, 30000);
 
     if (DOM.scheduleInput && DOM.scheduleInput.value.trim()) {
       setStatus('INPUT RESTORED — PRESS GENERATE', '');
