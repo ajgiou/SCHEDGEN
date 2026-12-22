@@ -15,10 +15,10 @@
 
   const SLOT_H = 44;          // px per 30 min
 
-  // one hue, 8 shades. light theme: dark→mid. dark theme: mid→light.
+  // eight subject hues. each keeps 4.5:1 contrast on its block tint.
   const SHADES = {
-    light: ['#14273e', '#1c3854', '#24496b', '#2c5a82', '#346b99', '#3c7cb0', '#448ec7', '#4c9fde'],
-    dark:  ['#4f80b8', '#5f90c6', '#6fa0d3', '#7fb0e0', '#8fc0ec', '#9fd0f5', '#afe0fd', '#bfeaff'],
+    light: ['#1d4f91', '#8a3b12', '#1f6b45', '#6b3fa0', '#9b2c52', '#0f6470', '#6e5600', '#3f4a9c'],
+    dark:  ['#7fb0e8', '#f0a57a', '#7fd0a4', '#c3a1ee', '#f095b4', '#6fd0dc', '#dcc468', '#a6b0f5'],
   };
 
   const DAY_NAMES = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
@@ -86,8 +86,8 @@ Friday
 
   function cacheDom() {
     for (const id of [
-      'scheduleInput', 'btnGenerate', 'btnClear', 'btnClearStorage', 'btnLoadExample',
-      'btnFormatHelp', 'statusText', 'parseCount', 'timetable', 'timetableEmpty',
+      'scheduleInput', 'btnGenerate', 'btnClear', 'btnClearStorage', 'btnLoadExample', 'btnUndo',
+      'btnFormatHelp', 'statusText', 'timetable', 'timetableEmpty',
       'timetableWrapper', 'btnExportPNG', 'btnExportPDF', 'btnExportHTML', 'btnExportCopy',
       'btnPrint', 'chkAutoGen', 'formatModal', 'modalClose', 'inputPanel',
       'toggleInputBtn', 'warningsBox', 'warningsList', 'btnThemeToggle', 'nowClockTime',
@@ -103,18 +103,10 @@ Friday
     return `rgba(${r},${g},${b},${alpha})`;
   }
 
-  // djb2 → stable shade index per subject code
-  function shadeIndex(code) {
-    let h = 5381;
-    for (let i = 0; i < code.length; i++) {
-      h = ((h << 5) + h) ^ code.charCodeAt(i);
-      h = h >>> 0;
-    }
-    return h % SHADES.light.length;
-  }
-
+  // hues go out in order of first appearance, so the first 8 subjects all differ
   function shadeFor(code) {
-    return SHADES[state.theme][shadeIndex(code.toUpperCase())];
+    const codes = [...new Set(state.parsedData.days.flatMap(d => d.classes.map(c => c.code)))];
+    return SHADES[state.theme][codes.indexOf(code) % SHADES.light.length];
   }
 
   // ---------- TextFit: canvas-based text metrics ----------
@@ -164,10 +156,10 @@ Friday
       if (!str) return null;
       str = str.trim();
 
-      const m12 = str.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+      const m12 = str.match(/^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)$/i);
       if (m12) {
         let h = parseInt(m12[1], 10);
-        const min = parseInt(m12[2], 10);
+        const min = parseInt(m12[2] || '0', 10);
         const p = m12[3].toUpperCase();
         if (h < 1 || h > 12 || min < 0 || min > 59) return null;
         if (p === 'AM' && h === 12) h = 0;
@@ -193,17 +185,32 @@ Friday
       return null;
     }
 
-    // bare hours, no AM/PM: "8 - 5" → 8AM-5PM, "12 - 3" → 12PM-3PM
+    // fills in a missing AM/PM. `unclear` marks a guess the user must check.
     function guessAmPm(startMin, endMin, rawStart, rawEnd) {
-      if (/AM|PM/i.test(rawStart) || /AM|PM/i.test(rawEnd)) {
-        return { startMin, endMin };
+      const startHas = /AM|PM/i.test(rawStart);
+      const endHas   = /AM|PM/i.test(rawEnd);
+      const startH   = Math.floor(startMin / 60);
+      const endH     = Math.floor(endMin / 60);
+      const is12h    = h => h >= 1 && h <= 12;
+      let unclear = false;
+
+      if (startHas && !endHas && is12h(endH)) {
+        // the end takes the period of the start, or the next one
+        endMin = (endMin % 720) + (startMin >= 720 ? 720 : 0);
+        if (endMin <= startMin) endMin += 720;
+      } else if (!startHas && endHas && is12h(startH)) {
+        // the start takes the period of the end, unless that puts it after the end
+        startMin = (startMin % 720) + (endMin >= 720 ? 720 : 0);
+        if (startMin >= endMin) startMin = Math.max(0, startMin - 720);
+      } else if (!startHas && !endHas && is12h(startH) && is12h(endH) &&
+                 !/^0/.test(rawStart)) {
+        // class hours: 7–11 is AM, 12–6 is PM. a leading zero means 24-hour.
+        if (startH <= 6) startMin += 720;
+        if (endH <= 6) endMin += 720;
+        if (endMin <= startMin) endMin += 720;
+        unclear = startH >= 5 && startH <= 7;
       }
-      const startH = Math.floor(startMin / 60);
-      const endH   = Math.floor(endMin / 60);
-      if (startH >= 1 && startH <= 12 && endH >= 1 && endH <= 12 && endH <= startH) {
-        return { startMin, endMin: endMin + 720 };
-      }
-      return { startMin, endMin };
+      return { startMin, endMin, unclear };
     }
 
     function formatTime(minutes) {
@@ -246,7 +253,7 @@ Friday
       const beforeTime = str.substring(0, matchIdx);
       const afterTime  = str.substring(matchIdx + match[0].length);
 
-      return { startMin, endMin, rawStart, rawEnd, beforeTime, afterTime };
+      return { startMin, endMin, unclear: guessed.unclear, rawStart, rawEnd, beforeTime, afterTime };
     }
 
     function parseClassLine(line) {
@@ -271,7 +278,7 @@ Friday
       const timeData = extractTimeRange(cleaned);
       if (!timeData) return null;
 
-      const { startMin, endMin, beforeTime } = timeData;
+      const { startMin, endMin, unclear, beforeTime } = timeData;
 
       const leftPart = beforeTime.replace(/[:\-–—]\s*$/, '').trim();
 
@@ -300,6 +307,7 @@ Friday
         endMinutes:   endMin,
         room,
         type,
+        unclear,
       };
     }
 
@@ -338,6 +346,9 @@ Friday
         const cls = parseClassLine(trimmed);
         if (cls) {
           currentDay.classes.push(cls);
+          if (cls.unclear) {
+            warnings.push(`Line ${lineNum}: start time read as ${cls.startTime}. Add AM or PM to change it.`);
+          }
         } else {
           warnings.push(`Line ${lineNum}: could not parse — "${trimmed.substring(0, 55)}${trimmed.length > 55 ? '…' : ''}"`);
         }
@@ -732,7 +743,9 @@ Friday
 
           const color = shadeFor(cls.code);
           block.style.setProperty('--block-color', color);
-          block.style.background = hexToRgba(color, isLab ? 0.14 : 0.06);
+          const tint = hexToRgba(color, isLab ? 0.14 : 0.06);
+          // solid base under the tint, so grid lines do not cross the text
+          block.style.background = `linear-gradient(${tint}, ${tint}), var(--raised)`;
           block.style.borderColor = isLab ? color : hexToRgba(color, 0.55);
           block.style.borderLeftColor = color;
 
@@ -838,6 +851,7 @@ Friday
       const origScrollLeft   = wrapper.scrollLeft;
 
       wrapper.style.overflow = 'visible';
+      wrapper.style.maxHeight = 'none';
       wrapper.scrollTop = 0;
       wrapper.scrollLeft = 0;
 
@@ -859,6 +873,7 @@ Friday
         });
       } finally {
         wrapper.style.overflow = origWrapOverflow;
+        wrapper.style.maxHeight = '';
         wrapper.scrollTop = origScrollTop;
         wrapper.scrollLeft = origScrollLeft;
       }
@@ -1075,18 +1090,6 @@ Friday
     } catch (_) {}
   }
 
-  function updateParseCount(total, warnings) {
-    const el = DOM.parseCount;
-    if (!el) return;
-    if (total === 0 && warnings === 0) {
-      el.textContent = '';
-      el.className = 'parse-count';
-      return;
-    }
-    el.textContent = `${total} CLASS${total !== 1 ? 'ES' : ''} · ${warnings} WARN`;
-    el.className = 'parse-count' + (warnings > 0 ? ' parse-count--warn' : ' parse-count--ok');
-  }
-
   function showWarnings(warnings) {
     const box = DOM.warningsBox;
     const list = DOM.warningsList;
@@ -1122,7 +1125,6 @@ Friday
     const raw = DOM.scheduleInput.value.trim();
     if (!raw) {
       setStatus('NO INPUT — ENTER SCHEDULE DATA', 'err');
-      updateParseCount(0, 0);
       showWarnings([]);
       return;
     }
@@ -1136,7 +1138,6 @@ Friday
     const warnCount = result.warnings.length;
 
     showWarnings(result.warnings);
-    updateParseCount(totalClasses, warnCount);
 
     if (totalClasses === 0) {
       setStatus(`NO CLASSES FOUND · ${warnCount} WARN${warnCount !== 1 ? 'S' : ''} — CHECK FORMAT`, 'err');
@@ -1169,7 +1170,24 @@ Friday
     if (opts.scroll !== false) scrollToTimetableOnMobile();
   }
 
+  let undoText = null;
+
+  function offerUndo(previous) {
+    undoText = previous.trim() ? previous : null;
+    DOM.btnUndo.hidden = undoText === null;
+  }
+
+  function handleUndo() {
+    if (undoText === null) return;
+    DOM.scheduleInput.value = undoText;
+    offerUndo('');
+    saveToStorage();
+    handleGenerate({ scroll: false });
+    DOM.scheduleInput.focus();
+  }
+
   function handleClear() {
+    offerUndo(DOM.scheduleInput.value);
     DOM.scheduleInput.value = '';
     state.parsedData = null;
     state.hasSchedule = false;
@@ -1177,7 +1195,6 @@ Friday
     Renderer.clearTimetable();
     setExportEnabled(false);
     setStatus('CLEARED', '');
-    updateParseCount(0, 0);
     showWarnings([]);
   }
 
@@ -1187,7 +1204,10 @@ Friday
   }
 
   function handleLoadExample() {
+    const previous = DOM.scheduleInput.value;
+    if (previous !== EXAMPLE_INPUT) offerUndo(previous);
     DOM.scheduleInput.value = EXAMPLE_INPUT;
+    saveToStorage();
     showWarnings([]);
     handleGenerate();
   }
@@ -1290,6 +1310,7 @@ Friday
 
   function bindEvents() {
     DOM.btnGenerate.addEventListener('click', () => handleGenerate());
+    DOM.btnUndo.addEventListener('click', handleUndo);
     DOM.btnClear.addEventListener('click', handleClear);
     DOM.btnClearStorage.addEventListener('click', handleClearStorage);
     DOM.btnLoadExample.addEventListener('click', handleLoadExample);
@@ -1330,6 +1351,7 @@ Friday
 
     const ta = DOM.scheduleInput;
     ta.addEventListener('input', () => {
+      offerUndo('');
       saveToStorage();
       liveParseWarnings();
       scheduleAutoGenerate();

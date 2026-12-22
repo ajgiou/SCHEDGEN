@@ -1,6 +1,6 @@
 /* ============================================================
    SCHEDGEN v3.2 — Metro Monochrome
-   Single hue (212 blue). Flat. Geometric. Purposeful space.
+   Blue chrome (hue 212), colored subjects. Flat. Geometric. Purposeful space.
    ============================================================ */
 
 :root {
@@ -14,8 +14,8 @@
   --border-strong: hsl(212, 14%, 46%);
   --text:          hsl(212, 38%, 13%);
   --muted:         hsl(212, 14%, 34%);
-  --dim:           hsl(212, 10%, 45%);
-  --faint:         hsl(212, 8%, 56%);
+  --dim:           hsl(212, 10%, 40%);
+  --faint:         hsl(212, 8%, 43%);
   --accent:        hsl(212, 62%, 26%);
   --accent-hover:  hsl(212, 66%, 19%);
   --accent-contrast: hsl(0, 0%, 100%);
@@ -69,7 +69,7 @@ body[data-theme='dark'] {
   --text:          hsl(212, 24%, 93%);
   --muted:         hsl(212, 12%, 72%);
   --dim:           hsl(212, 10%, 60%);
-  --faint:         hsl(212, 8%, 50%);
+  --faint:         hsl(212, 8%, 58%);
   --accent:        hsl(212, 55%, 74%);
   --accent-hover:  hsl(212, 62%, 82%);
   --accent-contrast: hsl(212, 30%, 8%);
@@ -573,21 +573,6 @@ button, .textarea {
 .status-text--warn { color: var(--warn); }
 .status-text--err  { color: var(--err); font-weight: 600; }
 
-.parse-count {
-  font-family: var(--f-mono);
-  font-size: var(--fs-2xs);
-  letter-spacing: var(--ls-tight);
-  padding: 2px 7px;
-  background: var(--surface);
-  border: 1px solid var(--border-mid);
-  color: var(--dim);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.parse-count--ok   { color: var(--ok); border-color: var(--ok); }
-.parse-count--warn { color: var(--warn); border-color: var(--warn); }
-
 .warnings-box {
   background: var(--err-soft);
   border: 1px solid var(--err);
@@ -690,6 +675,16 @@ button, .textarea {
   scrollbar-gutter: stable;
   position: relative;
   background: var(--raised);
+}
+
+.btn[hidden] { display: none; }
+
+/* the timetable scrolls inside itself, so the day row stays in view */
+@media (max-width: 1079px) {
+  .timetable-wrapper {
+    max-height: calc(100dvh - 72px);
+    scroll-margin-top: 64px;
+  }
 }
 
 .timetable-empty {
@@ -1104,6 +1099,23 @@ button, .textarea {
 
 .footer__sep { color: var(--border-mid); font-family: var(--f-mono); }
 
+/* ---------- touch targets ---------- */
+
+@media (max-width: 1079px), (pointer: coarse) {
+  .btn, .app-header__toggle-btn, .btn-format-help, .modal__close,
+  .autogen-label, .footer__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .btn[hidden] { display: none; }
+  @media (min-width: 1080px) {
+    .app-header__toggle-btn { display: none; }
+  }
+}
+
 /* ---------- print ---------- */
 
 @media print {
@@ -1120,6 +1132,7 @@ button, .textarea {
   .output-panel { background: #fff; height: auto; overflow: visible; }
 
   .timetable-wrapper {
+    max-height: none;
     overflow: visible;
     height: auto;
     background: #fff;
@@ -1135,7 +1148,7 @@ button, .textarea {
 
   .tt-time-col { border-right-color: #bbb; }
   .tt-time-label { color: #777; }
-  .tt-corner { color: #999; }
+  .tt-corner { color: #666; }
   .tt-day-header__abbr { color: #000; }
   .tt-day-header__full { color: #555; }
 

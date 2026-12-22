@@ -76,7 +76,8 @@
           autocapitalize="off"
           aria-label="Schedule input. Format: Day name, then class entries with time and room."
           aria-describedby="warningsBox inputHelp"
-          placeholder="Monday
+          placeholder="Example:
+Monday
 • CC-102 Computer Programming 1: 8:00 AM - 11:00 AM (COM LAB 1) [Lab]
 • MATH-101 College Algebra: 1:00 PM - 3:00 PM (RM 204)
 
@@ -118,8 +119,9 @@ Tuesday
 
       <div class="status-row" role="status" aria-live="polite" aria-atomic="false">
         <span class="status-text" id="statusText">READY — ENTER SCHEDULE DATA</span>
-        <span class="parse-count" id="parseCount" aria-live="polite"></span>
       </div>
+
+      <button class="btn btn--secondary" id="btnUndo" type="button" hidden>UNDO</button>
 
       <div
         class="warnings-box"
