@@ -9,7 +9,7 @@ Paste your class schedule as plain text. SCHEDGEN turns it into a clean weekly t
 3. Press **GENERATE** (or `Ctrl+Enter`).
 4. Use the buttons above the timetable to save or print it.
 
-Everything runs in your browser. Your schedule is saved on your own device and comes back the next time you open the page. **CLEAR** empties the text box now; **CLEAR STORAGE** also removes the saved copy.
+Everything runs in your browser. Your schedule is saved on your own device and comes back the next time you open the page. **CLEAR** empties the text box and the saved copy. **UNDO** brings the text back after **CLEAR** or **EXAMPLE**. **CLEAR STORAGE** removes only the saved copy.
 
 ## Writing your schedule
 
@@ -26,7 +26,8 @@ CC-101 Introduction to Computing: 9:00 AM - 12:00 PM (COM LAB 2) [Lab]
 
 Each class line has: subject code and name, then the time range, then two optional extras — the room in `(parentheses)` and the kind of class in `[brackets]`.
 
-- Times can be written as `8:00 AM - 11:00 AM`, `13:00 - 15:30`, or just `8 - 11`.
+- You can write times as `8:00 AM - 11:00 AM`, `8 AM - 11 AM`, `1-3 PM`, `13:00 - 15:30`, or `8 - 11`.
+- Without AM or PM, the tool reads 7 to 11 as morning and 12 to 6 as afternoon. For a start time from 5 to 7, it shows a warning.
 - Bullets like `•` or `-` at the start of a line are allowed but not needed.
 - No room? It shows **TBA**. No `[Lab]` or `[Lecture]`? It counts as Lecture.
 - Lines starting with `//` or `#` are ignored.
@@ -36,6 +37,7 @@ Each class line has: subject code and name, then the time range, then two option
 
 - Every block shows everything you entered: subject code, name, time range, room and type. Nothing is hidden for short classes — they switch to a compact layout (smaller text, tighter padding, time and room sharing one line) and the column widens until it all fits. Classes shorter than half an hour grow to one grid slot.
 - Long subject names wrap and shrink to fit — text is never cut off. Hover any block (or press Enter on it) to see all details in one line.
+- Each subject gets its own color. Colors repeat after eight subjects.
 - Two classes at the same time sit side by side, marked with a dashed border.
 - A blue line marks the current time on today's column. It only appears while the current time is inside the timetable's hours. The time itself is always visible in the header — **NOW 3:47 PM**, next to the **DARK** button — and updates every 30 seconds.
 - The **DARK** button switches between light and a true-black, AMOLED-style dark mode that keeps the blue accent shades. Your choice is remembered.
