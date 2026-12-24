@@ -6,6 +6,20 @@
   <meta name="description" content="SCHEDGEN — Convert plain text schedules into visual weekly timetables. Export as PNG, PDF, or HTML.">
   <title>SCHEDGEN v3.2</title>
 
+  <script>
+    // theme before first paint: saved choice wins, else the OS setting.
+    // keep in sync with loadTheme() in script.js; the explicit choice is
+    // saved only after a click on the theme toggle.
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('schedgen_v2_theme'); } catch (e) {}
+      if (t !== 'dark' && t !== 'light') {
+        t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,7 +28,8 @@
 
   <link rel="stylesheet" href="style.css">
 </head>
-<body data-theme="light">
+<body>
+  <!-- data-theme is set on <html> before first paint by the head bootstrap -->
 
   <a class="skip-link" href="#timetableWrapper">Skip to timetable</a>
 
@@ -37,7 +52,7 @@
         class="btn btn--ghost app-header__theme"
         id="btnThemeToggle"
         type="button"
-        aria-label="Toggle dark mode"
+        aria-label="Switch to dark theme"
       >DARK</button>
       <button
         class="app-header__toggle-btn"
@@ -45,6 +60,7 @@
         type="button"
         aria-controls="inputPanel"
         aria-expanded="true"
+        aria-label="Hide input panel"
       >▲ HIDE INPUT</button>
     </div>
   </header>
