@@ -9,7 +9,10 @@
   --raised:        hsl(212, 30%, 100%);
   --surface:       hsl(212, 35%, 94%);
   --hover:         hsl(212, 30%, 90%);
-  --border:        hsl(212, 20%, 84%);
+  /* control boundary — must hold ≥3:1 against --bg, --surface, --raised (WCAG 1.4.11) */
+  --border:        hsl(212, 20%, 52%);
+  /* decorative separators — no minimum (Metro Monochrome §1.5) */
+  --border-subtle: hsl(212, 20%, 84%);
   --border-mid:    hsl(212, 16%, 68%);
   --border-strong: hsl(212, 14%, 46%);
   --text:          hsl(212, 38%, 13%);
@@ -55,15 +58,20 @@
 
   --t-fast: 100ms ease;
   --t-base: 180ms ease;
+
+  /* native controls follow the OS until a theme attribute is set */
+  color-scheme: light dark;
 }
 
-/* AMOLED: near-true black, blue shades of hue 212 kept for accents */
-body[data-theme='dark'] {
+/* explicit dark choice — the attribute is set on <html> by the head bootstrap
+   and by script.js, and on <body> by the exported standalone page */
+[data-theme='dark'] {
   --bg:            hsl(212, 30%, 2%);
   --raised:        hsl(212, 24%, 4%);
   --surface:       hsl(212, 22%, 7%);
   --hover:         hsl(212, 20%, 11%);
-  --border:        hsl(212, 16%, 16%);
+  --border:        hsl(212, 16%, 42%);
+  --border-subtle: hsl(212, 16%, 16%);
   --border-mid:    hsl(212, 14%, 27%);
   --border-strong: hsl(212, 12%, 46%);
   --text:          hsl(212, 24%, 93%);
@@ -78,6 +86,38 @@ body[data-theme='dark'] {
   --warn:          hsl(212, 28%, 66%);
   --err:           hsl(212, 40%, 80%);
   --err-soft:      hsl(212, 40%, 80%, 0.10);
+
+  color-scheme: dark;
+}
+
+[data-theme='light'] { color-scheme: light; }
+
+/* system fallback while no script has chosen a theme (JS off, script.js
+   unavailable): follow the OS setting. keep every value in sync with
+   [data-theme='dark'] above. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg:            hsl(212, 30%, 2%);
+    --raised:        hsl(212, 24%, 4%);
+    --surface:       hsl(212, 22%, 7%);
+    --hover:         hsl(212, 20%, 11%);
+    --border:        hsl(212, 16%, 42%);
+    --border-subtle: hsl(212, 16%, 16%);
+    --border-mid:    hsl(212, 14%, 27%);
+    --border-strong: hsl(212, 12%, 46%);
+    --text:          hsl(212, 24%, 93%);
+    --muted:         hsl(212, 12%, 72%);
+    --dim:           hsl(212, 10%, 60%);
+    --faint:         hsl(212, 8%, 58%);
+    --accent:        hsl(212, 55%, 74%);
+    --accent-hover:  hsl(212, 62%, 82%);
+    --accent-contrast: hsl(212, 30%, 8%);
+    --now:           hsl(212, 70%, 68%);
+    --ok:            hsl(212, 55%, 72%);
+    --warn:          hsl(212, 28%, 66%);
+    --err:           hsl(212, 40%, 80%);
+    --err-soft:      hsl(212, 40%, 80%, 0.10);
+  }
 }
 
 *, *::before, *::after {
@@ -153,7 +193,7 @@ button, .textarea {
   height: 56px;
   flex-shrink: 0;
   background: var(--raised);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-subtle);
   position: sticky;
   top: 0;
   z-index: 200;
@@ -230,12 +270,14 @@ button, .textarea {
 }
 
 .app-header__toggle-btn {
-  display: inline-flex;
+  /* shown only after script.js runs (progressive enhancement): without JS
+     the panel stays expanded and reachable, so this control never dead-ends */
+  display: none;
   align-items: center;
   gap: var(--sp-1);
   padding: var(--sp-2) var(--sp-3);
   background: transparent;
-  border: 1px solid var(--border-mid);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   color: var(--muted);
   font-family: var(--f-mono);
@@ -252,8 +294,10 @@ button, .textarea {
   background: var(--hover);
 }
 
+.js .app-header__toggle-btn { display: inline-flex; }
+
 @media (min-width: 1080px) {
-  .app-header__toggle-btn { display: none; }
+  .js .app-header__toggle-btn { display: none; }
 }
 
 @media (max-width: 480px) {
@@ -291,7 +335,7 @@ button, .textarea {
   gap: var(--sp-3);
   padding: var(--sp-4);
   background: var(--bg);
-  border-right: 1px solid var(--border);
+  border-right: 1px solid var(--border-subtle);
   overflow-y: auto;
   min-height: 0;
 }
@@ -302,7 +346,7 @@ button, .textarea {
     min-width: 0;
     max-width: none;
     border-right: none;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--border-subtle);
     overflow: visible;
     transition: max-height var(--t-base), opacity var(--t-base), padding var(--t-base);
     max-height: 2400px;
@@ -329,7 +373,7 @@ button, .textarea {
   letter-spacing: var(--ls-widest);
   color: var(--dim);
   padding-bottom: var(--sp-2);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-subtle);
   flex-shrink: 0;
 }
 
@@ -366,7 +410,7 @@ button, .textarea {
   color: var(--dim);
   letter-spacing: var(--ls-tight);
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-subtle);
   padding: 1px 5px;
 }
 
@@ -378,7 +422,7 @@ button, .textarea {
   padding: var(--sp-3);
   background: var(--raised);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--border-mid);
+  border-left: 3px solid var(--border-strong);
   border-radius: var(--radius);
   color: var(--text);
   font-family: var(--f-mono);
@@ -407,7 +451,7 @@ button, .textarea {
   align-items: center;
   gap: var(--sp-1);
   background: transparent;
-  border: 1px solid var(--border-mid);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   color: var(--muted);
   font-family: var(--f-mono);
@@ -479,7 +523,7 @@ button, .textarea {
 .btn--danger {
   background: transparent;
   color: var(--muted);
-  border-color: var(--border-mid);
+  border-color: var(--border);
 }
 
 .btn--secondary:hover:not(:disabled) {
@@ -497,7 +541,7 @@ button, .textarea {
 .btn--export {
   background: var(--raised);
   color: var(--text);
-  border-color: var(--border-mid);
+  border-color: var(--border);
   min-height: 34px;
   padding: 0 var(--sp-3);
   font-weight: 500;
@@ -635,7 +679,7 @@ button, .textarea {
   align-items: center;
   gap: var(--sp-3);
   padding: var(--sp-2) var(--sp-4);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-subtle);
   flex-shrink: 0;
   flex-wrap: wrap;
   min-height: 50px;
@@ -766,7 +810,7 @@ button, .textarea {
   justify-content: center;
   padding: var(--sp-2) var(--sp-2);
   min-height: 44px;
-  border-right: 1px solid var(--border);
+  border-right: 1px solid var(--border-subtle);
   gap: 3px;
 }
 
@@ -831,7 +875,7 @@ button, .textarea {
   flex: 1;
   min-width: var(--tt-day-min-w);
   position: relative;
-  border-right: 1px solid var(--border);
+  border-right: 1px solid var(--border-subtle);
 }
 
 .tt-day-col:last-child { border-right: none; }
@@ -841,7 +885,7 @@ button, .textarea {
   left: 0;
   right: 0;
   height: 0;
-  border-top: 1px dashed var(--border);
+  border-top: 1px dashed var(--border-subtle);
   pointer-events: none;
 }
 
@@ -972,7 +1016,7 @@ button, .textarea {
   justify-content: space-between;
   gap: var(--sp-3);
   padding: var(--sp-3) var(--sp-4);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-subtle);
   flex-shrink: 0;
   position: sticky;
   top: 0;
@@ -989,7 +1033,7 @@ button, .textarea {
 
 .modal__close {
   background: transparent;
-  border: 1px solid var(--border-mid);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   color: var(--muted);
   font-family: var(--f-mono);
@@ -1019,7 +1063,7 @@ button, .textarea {
 
 .modal-code {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius);
   padding: var(--sp-3);
   font-family: var(--f-mono);
@@ -1078,7 +1122,7 @@ button, .textarea {
   flex-wrap: wrap;
   gap: var(--sp-2) var(--sp-3);
   padding: var(--sp-3) var(--sp-5);
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--border-subtle);
   flex-shrink: 0;
   background: var(--raised);
 }
@@ -1101,9 +1145,18 @@ button, .textarea {
 
 /* ---------- touch targets ---------- */
 
+/* 44 × 44 px targets on touch screens (Metro Monochrome §7, WCAG 2.5.8);
+   fine pointers keep the denser 40 px controls (≥ the 24 px minimum).
+   button / [role='button'] also catch any control the class list misses. */
 @media (max-width: 1079px), (pointer: coarse) {
-  .btn, .app-header__toggle-btn, .btn-format-help, .modal__close,
-  .autogen-label, .footer__link {
+  button:not([hidden]),
+  [role='button']:not([hidden]),
+  .btn:not([hidden]),
+  .js .app-header__toggle-btn,
+  .btn-format-help,
+  .modal__close,
+  .autogen-label,
+  .footer__link {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1112,7 +1165,7 @@ button, .textarea {
   }
   .btn[hidden] { display: none; }
   @media (min-width: 1080px) {
-    .app-header__toggle-btn { display: none; }
+    .js .app-header__toggle-btn { display: none; }
   }
 }
 

@@ -10,7 +10,6 @@
   const STORAGE_KEY   = 'schedgen_v2_input';
   const AUTOGEN_KEY   = 'schedgen_v2_autogen';
   const THEME_KEY     = 'schedgen_v2_theme';
-  const DEFAULT_THEME = 'light';
   const VERSION       = 'v3.2';
 
   const SLOT_H = 44;          // px per 30 min
@@ -76,7 +75,7 @@ Friday
     hasSchedule: false,
     autoGenerate: false,
     autoGenTimer: null,
-    theme: DEFAULT_THEME,
+    theme: loadTheme(), // saved choice, else the OS preference
     modalTrigger: null,
     renderToken: 0,
     lastStatus: { text: 'READY — ENTER SCHEDULE DATA', type: '' },
@@ -990,7 +989,7 @@ Friday
         const ttHTML = DOM.timetable.outerHTML;
 
         const html = `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="${state.theme}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1225,26 +1224,29 @@ Friday
   // re-render the already-parsed schedule — a theme switch must not re-parse
   // the textarea (that would silently generate text the user never confirmed)
   function applyTheme(theme) {
+    // <html> carries the attribute before first paint (head bootstrap);
+    // <body> keeps it so the exported standalone page themes from the same CSS
+    document.documentElement.setAttribute('data-theme', theme);
     document.body.setAttribute('data-theme', theme);
     state.theme = theme;
 
     if (DOM.btnThemeToggle) {
       const next = theme === 'dark' ? 'light' : 'dark';
       DOM.btnThemeToggle.textContent = next.toUpperCase();
-      DOM.btnThemeToggle.setAttribute('aria-label',
-        `Current theme: ${theme}. Click to switch to ${next}.`);
+      DOM.btnThemeToggle.setAttribute('aria-label', `Switch to ${next} theme`);
     }
 
     if (state.hasSchedule && state.parsedData) Renderer.renderTimetable(state.parsedData);
   }
 
+  // saved choice wins; otherwise follow the OS setting.
+  // keep in sync with the inline bootstrap in index.html
   function loadTheme() {
     try {
       const saved = localStorage.getItem(THEME_KEY);
-      return saved === 'dark' ? 'dark' : DEFAULT_THEME;
-    } catch (_) {
-      return DEFAULT_THEME;
-    }
+      if (saved === 'dark' || saved === 'light') return saved;
+    } catch (_) {}
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
 
   function openFormatModal() {
@@ -1293,6 +1295,7 @@ Friday
     const collapsed = panel.classList.toggle('input-panel--collapsed');
     if (btn) {
       btn.setAttribute('aria-expanded', String(!collapsed));
+      btn.setAttribute('aria-label', collapsed ? 'Show input panel' : 'Hide input panel');
       btn.textContent = collapsed ? '▼ SHOW INPUT' : '▲ HIDE INPUT';
     }
   }
@@ -1381,6 +1384,9 @@ Friday
   }
 
   function init() {
+    // progressive-enhancement flag: the input-panel toggle renders only once
+    // behavior exists, so the panel is never hidden behind a dead control
+    document.documentElement.classList.add('js');
     cacheDom();
     loadFromStorage();
     bindEvents();
